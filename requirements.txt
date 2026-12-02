@@ -1,0 +1,23 @@
+# 2025 H1 reference environment (Python 3.11, CUDA 12.4/12.6 on H100)
+# For Blackwell (RTX 5090 / CUDA 12.8), install torch>=2.7.0 from the cu128 wheel index.
+pyyaml>=6.0.2
+
+# Teacher API clients
+openai>=1.68.0,<1.90.0
+google-genai>=1.14.0,<1.22.0
+
+# Verification & step embeddings
+math-verify>=0.7.0,<0.8.0
+sentence-transformers>=3.4.1,<4.2.0
+
+# Student training (Open-R1 / TRL / PEFT / DeepSpeed stack, 2025 H1)
+torch==2.6.0
+transformers>=4.51.3,<4.53.0
+trl>=0.16.0,<0.18.0
+peft>=0.14.0,<0.16.0
+accelerate>=1.5.2,<1.8.0
+deepspeed>=0.16.4,<0.17.0
+
+# Optional: install separately for 32K sequence training & local judge serving
+# flash-attn==2.7.4.post1
+# vllm==0.8.5.post1

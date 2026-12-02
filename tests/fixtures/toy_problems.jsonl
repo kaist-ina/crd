@@ -1,0 +1,7 @@
+{"id": "toy-m1", "domain": "math", "problem": "What is 17 + 25?", "answer": "42"}
+{"id": "toy-m2", "domain": "math", "problem": "Compute 12 * 13.", "answer": "156"}
+{"id": "toy-m3", "domain": "math", "problem": "Find 100 - 37.", "answer": "63"}
+{"id": "toy-s1", "domain": "stem", "problem": "A box holds 6 * 7 marbles. How many marbles are in the box?", "answer": "42"}
+{"id": "toy-c1", "domain": "code", "problem": "Read two integers a and b from one line of standard input and print their sum.", "tests": {"inputs": ["1 2\n", "10 -3\n"], "outputs": ["3\n", "7\n"]}}
+{"id": "toy-c2", "domain": "code", "problem": "Read two integers a and b from one line of standard input and print their product.", "tests": {"inputs": ["3 4\n", "0 9\n"], "outputs": ["12\n", "0\n"]}}
+{"id": "toy-l1", "domain": "logic", "problem": "All A are B. All B are C. Is every A a C? Answer yes or no.", "answer": "yes"}

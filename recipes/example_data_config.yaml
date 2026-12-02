@@ -1,0 +1,12 @@
+# Example input configuration for Stages 0–5 using your own JSONL dataset.
+# Each line of `problems_file` should follow:
+#   {"id": "p1", "domain": "math"|"code"|"logic"|"stem", "problem": "...", "answer": "...", "tests": null}
+# See tests/fixtures/toy_problems.jsonl for concrete examples across all four domains.
+base: ../configs/default.yaml
+run_dir: runs/my_curation
+
+data:
+  problems_file: path/to/problems.jsonl
+  decontam:
+    eval_files: {}
+    ngram: 13

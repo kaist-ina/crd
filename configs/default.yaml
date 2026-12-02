@@ -1,0 +1,118 @@
+# CRD default configuration (paper defaults; adjust for your own dataset & hardware).
+run_dir: runs/default
+seed: 42
+
+data:
+  # Path to a user-prepared JSONL file (see recipes/example_data_config.yaml for schema).
+  problems_file: null
+  decontam:
+    # Optional map of {eval_name: path_to_eval_jsonl} for 13-gram decontamination.
+    eval_files: {}
+    ngram: 13
+
+teachers:                                    # Sec. 2.1: N=2 heterogeneous teachers
+  - name: deepseek_r1
+    backend: openai_compat
+    model: deepseek-reasoner
+    base_url: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
+    temperature: 0.6
+    top_p: 0.95
+    max_tokens: 32768
+  - name: gemini_flash_thinking
+    backend: gemini
+    model: gemini-2.5-flash-preview-04-17
+    api_key_env: GEMINI_API_KEY
+    temperature: 0.6
+    top_p: 0.95
+    max_tokens: 32768
+    thinking_budget: 24576
+
+cross_feedback:
+  rounds: 2                                  # Sec. 2.1 / Sec. 3: K=2 rounds
+  chain_source: content
+  concurrency: 16
+  max_retries: 5
+
+steps:
+  method: auto
+  min_chars: 40
+  max_steps: 20
+
+verify:
+  workers: 8
+
+judging:
+  batch_chains: 32
+  judges:                                    # Sec. 2.2: dual step-wise judges (2 samples each)
+    - name: judgelm
+      backend: openai_compat
+      model: BAAI/JudgeLM-7B-v1.0
+      base_url: http://localhost:8001/v1
+      temperature: 0.7
+      max_tokens: 256
+    - name: xverify
+      backend: openai_compat
+      model: IAAR-Shanghai/xVerify-0.5B-I
+      base_url: http://localhost:8002/v1
+      temperature: 0.7
+      max_tokens: 256
+  samples_per_judge: 2
+  trim_fraction: 0.25                        # 25% trimmed mean over 4 scores
+  concurrency: 64
+  max_retries: 3
+  verification:
+    divergence_threshold: 6.0
+    penalty: 0.5
+    code_timeout_s: 5
+
+thinking_path:                               # Sec. 2.3 / App. C
+  lambda: 0.7
+  tau: 7.0
+  epsilon: 1.0e-9
+  candidates: all_rounds
+  sim_threshold: 0.5
+  lookahead: 2
+  merged_score: mean
+  end_anywhere: false
+
+embedder:
+  backend: sentence_transformers             # Use "hashing" for offline CPU smoke tests
+  model: BAAI/bge-small-en-v1.5
+
+rqo:                                         # Sec. 2.4
+  quality: sum
+  pairs: best_vs_rest
+  max_pairs_per_problem: 2
+  min_margin: 0.5
+  beta: 0.1
+  ema_decay: 0.99
+  eps_clip: 0.2
+  z_norm: mean
+
+budget:                                      # Sec. 2.4: 32K -> 10K -> 1K curriculum
+  stages: [32768, 10240, 1024]
+  alpha: 0.001
+  length_unit: tokenizer
+
+train:
+  student: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
+  objective: rqo                             # rqo | sft
+  logprob: mean
+  reference: none
+  lr: 1.0e-6
+  epochs: 1
+  per_device_batch: 1
+  grad_accum: 4
+  max_seq_len: 32768
+  warmup_ratio: 0.03
+  bf16: true
+  gradient_checkpointing: true
+  attn_implementation: flash_attention_2     # Auto-falls back to sdpa if flash-attn is not installed
+  lora:
+    enabled: false
+    r: 16
+    alpha: 32
+    dropout: 0.05
+    target_modules: [q_proj, k_proj, v_proj, o_proj]
+  save_dir: checkpoints

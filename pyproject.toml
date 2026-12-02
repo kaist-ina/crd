@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crd"
+version = "0.1.0"
+description = "Collaborative Reasoning Distillation via Cross-Feedback and Coherent Curation (NeurIPS 2026)"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10,<3.13"
+# The core CPU pipeline (stages, scoring, Thinking Path, RQO pair building) needs only PyYAML.
+dependencies = ["pyyaml>=6.0.2"]
+
+[project.optional-dependencies]
+# Pinned to the 2025 H1 Open-R1 / TRL ecosystem
+api = [
+    "openai>=1.68.0,<1.90.0",
+    "google-genai>=1.14.0,<1.22.0",
+]
+verify = [
+    "math-verify>=0.7.0,<0.8.0",
+]
+embed = [
+    "sentence-transformers>=3.4.1,<4.2.0",
+]
+train = [
+    "torch>=2.6.0,<2.8.0",
+    "transformers>=4.51.3,<4.53.0",
+    "trl>=0.16.0,<0.18.0",
+    "peft>=0.14.0,<0.16.0",
+    "accelerate>=1.5.2,<1.8.0",
+    "deepspeed>=0.16.4,<0.17.0",
+]
+serve = [
+    "vllm>=0.8.5,<0.9.2",
+]
+dev = [
+    "pytest>=8.3.0",
+]
+all = ["crd[api,verify,embed,train,dev]"]
+
+[project.scripts]
+crd = "crd.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["crd*"]

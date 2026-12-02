@@ -1,0 +1,32 @@
+# Offline smoke run: mock teachers, mock judges, hashing embedder, toy problems.
+# No API key, GPU or extra package is needed:  python -m crd.cli run --config configs/smoke.yaml
+base: default.yaml
+run_dir: runs/smoke
+
+data:
+  problems_file: tests/fixtures/toy_problems.jsonl
+
+teachers:
+  - {name: teacher_a, backend: mock, error_rate: 0.5}
+  - {name: teacher_b, backend: mock, error_rate: 0.3}
+
+cross_feedback:
+  concurrency: 2
+
+judging:
+  judges:
+    - {name: judge_a, backend: mock}
+    - {name: judge_b, backend: mock}
+  concurrency: 2
+
+embedder:
+  backend: hashing
+
+rqo:
+  min_margin: 0.0
+
+budget:
+  length_unit: approx
+
+verify:
+  workers: 1

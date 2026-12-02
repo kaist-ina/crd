@@ -1,0 +1,15 @@
+# Reference training recipe: DeepSeek-R1-Distill-Qwen-1.5B with RQO + Optimal Budget (32K -> 10K -> 1K).
+# Adjust batch size, grad_accum, and Accelerate/DeepSpeed settings to match your GPU cluster.
+base: ../configs/default.yaml
+run_dir: runs/crd_1.5b_rqo
+
+train:
+  student: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
+  objective: rqo
+  lr: 1.0e-6
+  epochs: 1
+  per_device_batch: 1
+  grad_accum: 4
+  max_seq_len: 32768
+  bf16: true
+  gradient_checkpointing: true
